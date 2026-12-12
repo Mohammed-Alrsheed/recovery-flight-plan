@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "unverified-recovery-point",
+  "title": "Case journal without a verified restore point",
+  "summary": "A fictional support hub loses its case journal and public help page. There is no known recoverable point for the journal. Restoring the application on time cannot establish how much data has been recovered.",
+  "crews": [
+    {"id": "platform", "label": "Platform", "lanes": 1},
+    {"id": "data", "label": "Data recovery", "lanes": 1},
+    {"id": "app", "label": "Application", "lanes": 1}
+  ],
+  "jobs": [
+    {"id": "restore-identity", "label": "Restore identity service", "crew": "platform", "minutes": 12, "after": []},
+    {"id": "restore-journal", "label": "Restore journal data", "crew": "data", "minutes": 18, "after": ["restore-identity"]},
+    {"id": "verify-journal", "label": "Validate journal application", "crew": "app", "minutes": 10, "after": ["restore-journal"]},
+    {"id": "help-page", "label": "Restore public help page", "crew": "app", "minutes": 20, "after": []}
+  ],
+  "services": [
+    {"id": "journal", "label": "Case journal", "restoreJob": "verify-journal", "weight": 8, "rto": 45, "rpo": 20, "backupAge": null},
+    {"id": "help", "label": "Help page", "restoreJob": "help-page", "weight": 2, "rto": 30, "rpo": null, "backupAge": null}
+  ],
+  "options": [
+    {"id": "fast-app", "label": "Rehearse application validation", "description": "Reduces journal validation from 10 to 5 minutes but leaves the recoverable point unverified.", "cost": 2, "effect": {"kind": "duration", "target": "verify-journal", "value": 5}},
+    {"id": "backup-drill", "label": "Rehearse and verify the journal restore", "description": "Models a future exercise that demonstrates a usable backup 15 minutes before the outage. This is an assumption, not verification by the simulator.", "cost": 3, "effect": {"kind": "backup", "target": "journal", "value": 15}}
+  ]
+}

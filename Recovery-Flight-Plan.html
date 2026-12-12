@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="An offline tabletop simulator for recovery schedules and investment trade-offs.">
+<title>Recovery Flight Plan · Resilience Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--panel:#181f26;--panel-soft:#1c252d;--line:#2b3843;--muted:#a6b5bd;--type:#f3f6f4;--accent:#c8f66b;--accent-ink:#1a2900;--blue:#91bbff;--orange:#f5af72;--warn:#ffd280;--bad:#ffadad;--radius:14px;font-family:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 68% -25%,#29342c 0,transparent 50%),var(--bg);color:var(--type)}button,select,input{font:inherit}a{color:var(--accent)}h1,h2,p{margin:0}h1,h2{font-weight:680;letter-spacing:-.03em}h2{font-size:1.38rem;line-height:1.2}p{line-height:1.5}.skip{position:absolute;left:10px;top:-100px;background:#1b2627;padding:8px;z-index:4}.skip:focus{top:8px}.top{border-bottom:1px solid var(--line);background:#11171ae8}.top-inner{max-width:1292px;margin:auto;padding:13px 30px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand,.offline,.eyebrow,footer{letter-spacing:.13em;font-size:.68rem;font-weight:750}.brand{display:flex;align-items:center;gap:10px}.brand-icon{display:grid;place-content:center;width:27px;height:27px;border:1px solid #557036;border-radius:7px;color:var(--accent);font-size:1.23rem;line-height:1;background:#26331d}.offline{color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}.offline span{width:6px;height:6px;border-radius:50%;background:var(--accent)}.container{max-width:1292px;padding:0 30px;margin:0 auto}.intro{padding:34px 0 27px;max-width:880px}.eyebrow{color:var(--accent);margin-bottom:7px;line-height:1.35}h1{font-size:clamp(2.05rem,5vw,4rem);margin-bottom:10px;line-height:1.05;letter-spacing:-.056em}h1 em{font-style:normal;color:var(--accent)}.lede{max-width:695px;color:var(--muted);font-size:1rem}.scenario{display:grid;grid-template-columns:1fr minmax(235px,310px);gap:20px;align-items:center;border:1px solid #415546;background:#1b2726;border-radius:var(--radius);padding:17px 19px;margin-bottom:15px}.case-mark{color:#a4c0b3}.case-info p:last-child{color:#becdc9;margin-top:5px;font-size:.89rem}.scenario-tools{display:grid;gap:5px}.scenario-tools label:not(.button){font-weight:630;font-size:.81rem}.file-actions{display:flex;gap:7px;flex-wrap:wrap}.file-input{position:absolute;inline-size:1px;block-size:1px;opacity:0}.file-actions:focus-within label{outline:2px solid var(--accent);outline-offset:2px}select{color:var(--type);border:1px solid #4c6259;background:#111b1b;border-radius:8px;width:100%;padding:8px}.workspace{display:grid;grid-template-columns:minmax(260px,312px) minmax(0,1fr);gap:15px;align-items:start}.side,.results{display:grid;gap:14px;min-width:0}.panel{padding:17px 18px;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);min-width:0}.section-head{margin-bottom:14px}.inline{display:flex;align-items:center;justify-content:space-between;gap:12px}.button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--type);padding:7px 11px;border-radius:8px;border:1px solid #43535d;background:#212c35;text-decoration:none}.button:hover{background:#303f4a}.button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:740;margin-top:11px;width:100%}.button.primary:hover{background:#d9ff95}.button.tiny{font-size:.79rem;line-height:1.2;white-space:nowrap}.button:disabled{opacity:.44;cursor:default}.link-button{cursor:pointer;background:transparent;color:var(--blue);border:0;padding:0;text-align:left;font-size:.84rem;margin-top:10px}.link-button:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}fieldset{padding:0;margin:0 0 14px;border:0;min-width:0}legend,.budget label{font-size:.85rem;font-weight:660;margin-bottom:7px}.policy label,.option{display:flex;align-items:flex-start;gap:9px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#141b20}.policy label:has(:checked),.option:has(:checked){border-color:#647d43;background:#202b20}.policy input,.option input{margin:3px 0 0;accent-color:var(--accent);flex-shrink:0}.policy strong,.option strong{font-size:.85rem}.policy small,.option small{font-size:.74rem;display:block;color:var(--muted);margin-top:3px;line-height:1.33}.option>span{min-width:0;flex:1}.option b{font-size:.69rem;color:var(--accent);font-weight:680;white-space:nowrap}.budget{padding:12px 0 14px;border-top:1px solid var(--line)}.budget output{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:750;font-size:.82rem}.budget label{margin:0}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:7px 0}.subtle{font-size:.72rem;color:var(--muted);line-height:1.38}.muted{font-size:.87rem;color:var(--muted);margin-top:7px}.options{margin-bottom:0}.recommendation{background:linear-gradient(133deg,#25321e,#1b2520);border-color:#526c3c}.recommendation h2{font-size:1.16rem}.recommendation p:not(.eyebrow):not(.subtle){font-size:.83rem;color:#d6e5cb;margin-top:7px}.recommendation p.subtle{margin-top:8px}.decision-heading{margin-bottom:7px}.decision>p#selection{color:var(--muted);font-size:.82rem;margin:0 0 11px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metrics div{background:#11191e;border:1px solid #303e48;border-radius:9px;padding:9px 10px}.metric-label{font-size:.7rem;color:var(--muted);font-weight:630;display:block}.metrics strong{display:block;font-size:1.63rem;font-weight:750;letter-spacing:-.03em;line-height:1.2;margin:3px 0}.metrics small{font-size:.69rem;color:#c2cdd0;line-height:1.27;display:block}.notice{padding:9px 11px;border:1px solid #485d73;background:#1b2935;border-radius:8px;font-size:.82rem;color:#dbe9ff;margin:10px 0}.notice.error{border-color:#805759;background:#3b262b;color:#ffe2e2}.notice[hidden]{display:none}table{border-collapse:collapse;width:100%;font-size:.8rem;text-align:left;line-height:1.35}caption{text-align:left;color:var(--type);font-weight:660;padding:7px 0}th,td{padding:8px 7px;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--muted);font-size:.71rem;font-weight:680}tbody tr:last-child td,tbody tr:last-child th{border:0}.table-scroll{overflow:auto}td small,tbody th small{display:block;color:var(--muted);font-size:.7rem;margin-top:4px}.nowrap{white-space:nowrap}.status{display:inline-flex;font-size:.67rem;font-weight:750;text-transform:uppercase;letter-spacing:.045em;padding:3px 6px;border-radius:5px;margin-left:4px;border:1px solid transparent;white-space:nowrap}.status.met{color:#e1ffae;background:#293c22;border-color:#415d39}.status.miss{color:var(--bad);background:#422a2a;border-color:#684344}.status.unknown{color:var(--warn);background:#493821;border-color:#695236}.status.na{color:#b9c5cb;background:#283039;border-color:#404e5b}.playback{margin-top:10px;font-size:.79rem;color:var(--muted)}.playback label{color:var(--type);white-space:nowrap}.playback output{color:var(--accent);margin-left:4px}.chart-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#121b20}.chart-scroll svg{display:block;width:100%;height:auto;min-width:620px}.timeline-grid{stroke:#2c3a44;stroke-width:1}.timeline-axis{fill:#a8bac3;font-size:11px}.timeline-label{fill:#dde7e7;font-size:12px;font-weight:640}.timeline-task{stroke:#122029;stroke-width:1}.timeline-task.pending{opacity:.42}.timeline-task.active{stroke:#f2f7f4;stroke-width:1.4}.timeline-bar-label{fill:#101818;font-size:10px;font-weight:750;pointer-events:none}.timeline-line{stroke:#fff;stroke-width:1.2;pointer-events:none;stroke-dasharray:4 3}.timeline-min{fill:#fff;font-weight:700;font-size:10px}.timeline details{margin-top:10px}.timeline summary,.method summary{font-weight:650;color:var(--blue);cursor:pointer;font-size:.83rem}.timeline details table{margin-top:7px}.frontier td:last-child,.frontier td:nth-last-child(2){white-space:nowrap}.frontier table{margin-top:7px}.frontier [aria-current=true]{background:#252f22}.frontier [aria-current=true] button{border-color:#719444;color:var(--accent)}.method{margin-top:15px}.method p{color:var(--muted);margin-top:8px;font-size:.85rem}footer{padding:21px 1px 26px;display:flex;justify-content:space-between;gap:10px;color:#a0abb2}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:870px){.workspace{grid-template-columns:225px minmax(0,1fr)}.container,.top-inner{padding-left:16px;padding-right:16px}.panel{padding:13px}.metrics div{padding:8px}.chart-scroll svg{min-width:570px}}
+@media(max-width:690px){.workspace,.scenario{grid-template-columns:1fr}.scenario{gap:11px;padding:14px}.scenario-tools{max-width:none}.intro{padding-top:23px}.side{grid-template-columns:1fr}.options{margin-top:2px}.top-inner{padding-top:10px;padding-bottom:10px}footer{flex-direction:column}.metrics strong{font-size:1.35rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.stress{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}.stress label{display:block;margin-bottom:6px;font-size:.85rem;font-weight:660}.stress select{background:#141b20;border-color:#3c4c57}.stress p{margin-top:5px}
+</style>
+</head>
+<body>
+<a href="#decisions" class="skip">Skip to decision view</a>
+<header class="top">
+  <div class="top-inner"><span class="brand"><span class="brand-icon" aria-hidden="true">↗</span> RECOVERY FLIGHT PLAN</span><span class="offline"><span aria-hidden="true"></span> OFFLINE TABLETOP</span></div>
+</header>
+<main class="container">
+  <div class="intro">
+    <p class="eyebrow">CYBER RESILIENCE / DECISION LAB</p>
+    <h1>Get the right service <em>back on time.</em></h1>
+    <p class="lede">Test recovery order, crew capacity and backup readiness on the same outage. See which investment changes the outcome before committing to it.</p>
+  </div>
+  <noscript><p class="notice error">Enable JavaScript to use the offline simulator.</p></noscript>
+  <section class="scenario" aria-label="Scenario selection">
+    <div class="case-info"><p class="eyebrow case-mark">ACTIVE SCENARIO</p><h2 id="case-title">Loading tabletop</h2><p id="case-summary"></p></div>
+    <div class="scenario-tools">
+      <label for="scenario-select">Scenario</label>
+      <select id="scenario-select"><option>Loading…</option></select>
+      <div class="file-actions">
+        <label class="button tiny" for="import-file">Import JSON</label><input id="import-file" class="file-input" type="file" accept=".json,application/json" aria-describedby="import-limit">
+        <button class="button tiny" id="scenario-export" type="button">Save scenario</button>
+      </div>
+      <span id="import-limit" class="subtle">Local files only, up to 64 KB.</span>
+    </div>
+  </section>
+  <p id="problem" class="notice error" role="alert" hidden></p>
+  <div class="workspace">
+    <aside class="side" aria-label="Planning controls">
+      <section class="panel controls">
+        <div class="section-head"><p class="eyebrow">01 / CONFIGURE</p><h2>Plan settings</h2></div>
+        <fieldset class="policy"><legend>Scheduling policy</legend>
+          <label><input type="radio" name="policy" value="protect" checked><span><strong>Protect targets</strong><small>Minimize priority-weighted missed deadlines.</small></span></label>
+          <label><input type="radio" name="policy" value="fastest"><span><strong>Finish fastest</strong><small>Minimize time to finish every recovery task.</small></span></label>
+        </fieldset>
+        <div class="budget">
+          <div class="inline"><label for="budget">Investment budget</label><output id="budget-value" for="budget">5 units</output></div>
+          <input id="budget" type="range" min="0" max="14" value="5" step="1" aria-describedby="budget-help">
+          <p id="budget-help" class="subtle">Fictional planning units, not a price estimate.</p>
+        </div>
+        <div class="stress"><label for="stress">Task duration stress</label>
+          <select id="stress" aria-describedby="stress-help">
+            <option value="0">Base estimates</option>
+            <option value="10">10% longer tasks</option>
+            <option value="25">25% longer tasks</option>
+          </select>
+          <p id="stress-help" class="subtle">Changes all scheduled task durations, not backup age.</p>
+        </div>
+        <fieldset class="options"><legend>Compare interventions</legend><div id="options"></div></fieldset>
+        <button type="button" class="link-button" id="reset-options">Reset to baseline</button>
+      </section>
+      <section class="panel recommendation" aria-labelledby="rec-title">
+        <p class="eyebrow">BEST AT THIS BUDGET</p><h2 id="rec-title">Comparing bundles</h2>
+        <p id="rec-detail"></p>
+        <button type="button" class="button primary" id="apply-plan">Apply recommended bundle</button>
+        <p id="rec-scope" class="subtle"></p>
+      </section>
+    </aside>
+    <div class="results" id="decisions" tabindex="-1">
+      <section class="panel decision" aria-labelledby="decision-title">
+        <div class="inline decision-heading">
+          <div><p class="eyebrow">02 / EVALUATE</p><h2 id="decision-title">Current plan</h2></div>
+          <button id="export-plan" class="button tiny" type="button">Export plan</button>
+        </div>
+        <p id="selection"></p>
+        <div class="metrics">
+          <div><span class="metric-label">Full recovery</span><strong id="finish">—</strong><small id="finish-context"></small></div>
+          <div><span class="metric-label">Targets missed</span><strong id="misses">—</strong><small id="miss-context"></small></div>
+          <div><span class="metric-label">Backups unverified</span><strong id="unknowns">—</strong><small>Unknown is not met</small></div>
+        </div>
+        <p class="notice" id="insight" aria-live="polite"></p>
+        <div class="table-scroll"><table class="service-table">
+          <caption>Modeled service targets</caption>
+          <thead><tr><th scope="col">Service</th><th scope="col">Time to restore · RTO</th><th scope="col">Backup age · RPO</th></tr></thead>
+          <tbody id="services"></tbody>
+        </table></div>
+      </section>
+      <section class="panel timeline" aria-labelledby="timeline-title">
+        <div class="inline"><div><p class="eyebrow">03 / REPLAY</p><h2 id="timeline-title">Recovery timeline</h2></div><button class="button tiny" type="button" id="play">Play</button></div>
+        <div class="inline playback"><label for="minute">Incident minute <output id="minute-label" for="minute">0</output></label><span id="replay-state" class="subtle"></span></div>
+        <input id="minute" type="range" min="0" max="120" value="0" step="1">
+        <div class="chart-scroll" id="chart"></div>
+        <details><summary>Schedule and prerequisites</summary>
+          <div class="table-scroll"><table><caption>Tasks in start-time order</caption><thead><tr><th scope="col">Task</th><th scope="col">Crew / lane</th><th scope="col">Minutes</th><th scope="col">Depends on</th></tr></thead><tbody id="tasks"></tbody></table></div>
+        </details>
+      </section>
+      <section class="panel frontier" aria-labelledby="frontier-title">
+        <p class="eyebrow">04 / COMPARE</p><h2 id="frontier-title">When more budget changes the plan</h2>
+        <p class="muted">Only budget thresholds where the recommended bundle changes are shown. Click a threshold to compare it.</p>
+        <div class="table-scroll"><table>
+          <caption class="sr-only">Budget thresholds and modeled outcomes</caption>
+          <thead><tr><th scope="col">Budget</th><th scope="col">Recommended bundle</th><th scope="col">Missed / unknown</th><th scope="col">Finish</th></tr></thead>
+          <tbody id="frontier"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </div>
+  <section class="panel method" aria-label="Model notes">
+    <details>
+    <summary>How the simulator decides and what it cannot prove</summary>
+    <p><strong>RTO</strong> is the downtime target. The model compares it with the finish of the job that restores each service. <strong>RPO</strong> is the data-loss window. This model compares it with the assumed age of a recoverable backup at outage start. It never verifies a backup.</p>
+    <p id="scope"></p>
+    <p>To recommend an affordable bundle, the model compares service targets not met or still unknown, weighted by service priority. It then compares weighted minutes late, lower cost and full recovery time. The schedule within a bundle follows the selected scheduling policy.</p>
+    <p>Fixed task times, interchangeable lanes within each crew, all crews available at minute zero, no breaks or interruptions. The stress setting increases all durations after interventions and rounds up to whole minutes. Results are exact for this model, not forecasts or proof of production readiness. Import only fictional or approved data; exports contain the scenario assumptions.</p>
+    </details>
+  </section>
+  <footer><span>RECOVERY FLIGHT PLAN</span><span>Fictional scenarios · No network calls · No changes to real systems</span></footer>
+</main>
+<script type="application/json" id="fixtures">[{"version":1,"id":"checkout-and-dispatch","title":"Checkout and dispatch outage","summary":"A fictional site interruption takes checkout, dispatch and the status board offline. The same specialists are needed by several recovery jobs. The last assumed recoverable checkout snapshot is 40 minutes old.","crews":[{"id":"platform","label":"Platform","lanes":1},{"id":"data","label":"Data recovery","lanes":1},{"id":"app","label":"Application","lanes":1}],"jobs":[{"id":"auth-core","label":"Restore shared identity","crew":"platform","minutes":30,"after":[]},{"id":"order-store","label":"Restore order data","crew":"data","minutes":20,"after":["auth-core"]},{"id":"checkout-app","label":"Validate checkout","crew":"app","minutes":10,"after":["order-store"]},{"id":"queue-route","label":"Restore dispatch routing","crew":"platform","minutes":20,"after":[]},{"id":"dispatch-worker","label":"Rebuild dispatch service","crew":"app","minutes":60,"after":["queue-route"]},{"id":"status-board","label":"Restore status board","crew":"platform","minutes":10,"after":[]}],"services":[{"id":"checkout","label":"Checkout","restoreJob":"checkout-app","weight":10,"rto":65,"rpo":15,"backupAge":40},{"id":"dispatch","label":"Dispatch","restoreJob":"dispatch-worker","weight":3,"rto":115,"rpo":30,"backupAge":20},{"id":"status","label":"Status board","restoreJob":"status-board","weight":2,"rto":60,"rpo":null,"backupAge":null}],"options":[{"id":"platform-lane","label":"Add a platform recovery lane","description":"Two platform jobs can run at once. This does not add application capacity.","cost":4,"effect":{"kind":"lanes","target":"platform","value":2}},{"id":"app-lane","label":"Add an application recovery lane","description":"Checkout validation and dispatch rebuild can overlap.","cost":4,"effect":{"kind":"lanes","target":"app","value":2}},{"id":"checkout-rehearsal","label":"Rehearse checkout validation","description":"A tested checklist reduces validation from 10 to 5 minutes.","cost":3,"effect":{"kind":"duration","target":"checkout-app","value":5}},{"id":"fresh-snapshot","label":"Improve checkout backup freshness","description":"Assume a verified recoverable snapshot 10 minutes before the outage instead of 40.","cost":2,"effect":{"kind":"backup","target":"checkout","value":10}}]},{"version":1,"id":"unverified-recovery-point","title":"Case journal without a verified restore point","summary":"A fictional support hub loses its case journal and public help page. There is no known recoverable point for the journal. Restoring the application on time cannot establish how much data has been recovered.","crews":[{"id":"platform","label":"Platform","lanes":1},{"id":"data","label":"Data recovery","lanes":1},{"id":"app","label":"Application","lanes":1}],"jobs":[{"id":"restore-identity","label":"Restore identity service","crew":"platform","minutes":12,"after":[]},{"id":"restore-journal","label":"Restore journal data","crew":"data","minutes":18,"after":["restore-identity"]},{"id":"verify-journal","label":"Validate journal application","crew":"app","minutes":10,"after":["restore-journal"]},{"id":"help-page","label":"Restore public help page","crew":"app","minutes":20,"after":[]}],"services":[{"id":"journal","label":"Case journal","restoreJob":"verify-journal","weight":8,"rto":45,"rpo":20,"backupAge":null},{"id":"help","label":"Help page","restoreJob":"help-page","weight":2,"rto":30,"rpo":null,"backupAge":null}],"options":[{"id":"fast-app","label":"Rehearse application validation","description":"Reduces journal validation from 10 to 5 minutes but leaves the recoverable point unverified.","cost":2,"effect":{"kind":"duration","target":"verify-journal","value":5}},{"id":"backup-drill","label":"Rehearse and verify the journal restore","description":"Models a future exercise that demonstrates a usable backup 15 minutes before the outage. This is an assumption, not verification by the simulator.","cost":3,"effect":{"kind":"backup","target":"journal","value":15}}]}]</script>
+<script>
+/* Recovery Flight Plan: exact, offline scheduling for small tabletop scenarios. */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.RecoveryEngine = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  const LIMITS = Object.freeze({jobs: 8, crews: 4, services: 6, options: 5, layouts: 180000});
+  const POLICIES = Object.freeze(['protect', 'fastest']);
+  const ID = /^[a-z][a-z0-9-]{0,31}$/;
+
+  function error(path, message) { throw new Error(path + ': ' + message); }
+  function shape(value, keys, path) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) error(path, 'must be an object');
+    for (const key of Object.keys(value)) {
+      if (!keys.includes(key)) error(path, 'unexpected field ' + key);
+    }
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(value, key)) error(path, 'missing field ' + key);
+    }
+  }
+  function list(input, min, max, path) {
+    if (!Array.isArray(input) || input.length < min || input.length > max) {
+      error(path, 'must contain ' + min + ' to ' + max + ' items');
+    }
+    return input;
+  }
+  function id(raw, path) {
+    if (typeof raw !== 'string' || !ID.test(raw)) error(path, 'use a lowercase ID (letters, digits or hyphens)');
+    return raw;
+  }
+  function text(raw, max, path) {
+    if (typeof raw !== 'string' || !raw.trim() || raw.length > max || /[\u0000-\u001f\u007f]/.test(raw)) {
+      error(path, 'must be 1 to ' + max + ' printable characters on one line');
+    }
+    return raw.trim();
+  }
+  function integer(raw, lo, hi, path) {
+    if (!Number.isInteger(raw) || raw < lo || raw > hi) error(path, 'must be an integer from ' + lo + ' to ' + hi);
+    return raw;
+  }
+  function distinct(items, key, path) {
+    if (new Set(items.map(key)).size !== items.length) error(path, 'duplicate IDs or effects');
+  }
+  function acyclic(jobs) {
+    const seen = new Set();
+    while (seen.size < jobs.length) {
+      const next = jobs.find(j => !seen.has(j.id) && j.after.every(k => seen.has(k)));
+      if (!next) return false;
+      seen.add(next.id);
+    }
+    return true;
+  }
+
+  function validate(raw) {
+    shape(raw, ['version','id','title','summary','crews','jobs','services','options'], 'scenario');
+    integer(raw.version, 1, 1, 'version');
+    const crews = list(raw.crews, 1, LIMITS.crews, 'crews').map((x, i) => {
+      const p = 'crews[' + i + ']';
+      shape(x, ['id','label','lanes'], p);
+      return {id:id(x.id,p+'.id'), label:text(x.label,55,p+'.label'), lanes:integer(x.lanes,1,3,p+'.lanes')};
+    });
+    distinct(crews, x=>x.id, 'crews');
+    const crewBy = new Map(crews.map(x=>[x.id,x]));
+    const jobs = list(raw.jobs, 1, LIMITS.jobs, 'jobs').map((x, i) => {
+      const p = 'jobs[' + i + ']';
+      shape(x, ['id','label','crew','minutes','after'], p);
+      const key = id(x.id,p+'.id');
+      if (!crewBy.has(x.crew)) error(p+'.crew','unknown crew');
+      const after = list(x.after,0,LIMITS.jobs-1,p+'.after').map(y=>id(y,p+'.after'));
+      if (new Set(after).size !== after.length || after.includes(key)) error(p+'.after','duplicate or self dependency');
+      return {id:key,label:text(x.label,64,p+'.label'),crew:x.crew,minutes:integer(x.minutes,1,180,p+'.minutes'),after};
+    });
+    distinct(jobs,x=>x.id,'jobs');
+    const jobBy = new Map(jobs.map(x=>[x.id,x]));
+    for (const j of jobs) for (const dep of j.after) {
+      if (!jobBy.has(dep)) error('job '+j.id, 'unknown prerequisite '+dep);
+    }
+    if (!acyclic(jobs)) error('jobs', 'dependency cycle');
+    const services = list(raw.services,1,LIMITS.services,'services').map((x,i)=>{
+      const p='services[' + i + ']';
+      shape(x,['id','label','restoreJob','weight','rto','rpo','backupAge'],p);
+      if (!jobBy.has(x.restoreJob)) error(p+'.restoreJob','unknown job');
+      const rpo=x.rpo===null?null:integer(x.rpo,0,1440,p+'.rpo');
+      const backupAge=x.backupAge===null?null:integer(x.backupAge,0,1440,p+'.backupAge');
+      if(rpo===null && backupAge!==null)error(p+'.backupAge','must be null when there is no RPO target');
+      return {id:id(x.id,p+'.id'),label:text(x.label,55,p+'.label'),restoreJob:x.restoreJob,
+        weight:integer(x.weight,1,20,p+'.weight'),rto:integer(x.rto,1,1440,p+'.rto'),rpo,backupAge};
+    });
+    distinct(services,x=>x.id,'services');
+    const svcBy=new Map(services.map(x=>[x.id,x]));
+    const options=list(raw.options,0,LIMITS.options,'options').map((x,i)=>{
+      const p='options[' + i + ']';
+      shape(x,['id','label','description','cost','effect'],p);
+      shape(x.effect,['kind','target','value'],p+'.effect');
+      const {kind,target,value}=x.effect;
+      if (kind==='lanes') {
+        if (!crewBy.has(target)) error(p+'.effect','unknown crew');
+        integer(value,1,3,p+'.effect.value');
+        if (value<=crewBy.get(target).lanes)error(p+'.effect','lane count must increase');
+      } else if(kind==='duration') {
+        if(!jobBy.has(target))error(p+'.effect','unknown job');
+        integer(value,1,180,p+'.effect.value');
+        if(value>=jobBy.get(target).minutes)error(p+'.effect','duration must decrease');
+      } else if(kind==='backup') {
+        const svc=svcBy.get(target);
+        if(!svc || svc.rpo===null)error(p+'.effect','requires an existing service with an RPO');
+        integer(value,0,1440,p+'.effect.value');
+        if(svc.backupAge!==null&&value>=svc.backupAge)error(p+'.effect','backup age must decrease');
+      } else error(p+'.effect','kind must be lanes, duration, or backup');
+      return {id:id(x.id,p+'.id'),label:text(x.label,75,p+'.label'),description:text(x.description,230,p+'.description'),
+        cost:integer(x.cost,1,20,p+'.cost'),effect:{kind,target,value}};
+    });
+    distinct(options,x=>x.id,'options');
+    distinct(options,x=>x.effect.kind+':'+x.effect.target,'options');
+    return {version:1,id:id(raw.id,'id'),title:text(raw.title,90,'title'),summary:text(raw.summary,300,'summary'),crews,jobs,services,options};
+  }
+
+  function materialize(model, options, stress) {
+    const crews=model.crews.map(x=>({...x})), jobs=model.jobs.map(x=>({...x})), services=model.services.map(x=>({...x}));
+    for (const opt of options) {
+      const {kind,target,value}=opt.effect;
+      if(kind==='lanes')crews.find(x=>x.id===target).lanes=value;
+      else if(kind==='duration')jobs.find(x=>x.id===target).minutes=value;
+      else services.find(x=>x.id===target).backupAge=value;
+    }
+    for(const job of jobs)job.minutes=Math.floor((job.minutes*(100+stress)+99)/100);
+    return {crews,jobs,services};
+  }
+  const fact = n => Array.from({length:n},(_,i)=>i+1).reduce((a,b)=>a*b,1);
+  const choose = (n,k) => fact(n)/(fact(k)*fact(n-k));
+  function crewCount(n,lanes) {
+    if (!n) return 1;
+    let count=0;
+    for(let k=1;k<=Math.min(lanes,n);k++)count+=fact(n)*choose(n-1,k-1)/fact(k);
+    return count;
+  }
+  function orderCount(spec) {
+    return spec.crews.reduce((p,c)=>p*crewCount(spec.jobs.filter(j=>j.crew===c.id).length,c.lanes),1);
+  }
+  function* perms(items) {
+    if (!items.length) { yield []; return; }
+    for (let i=0;i<items.length;i++) {
+      const remaining=items.slice(0,i).concat(items.slice(i+1));
+      for (const p of perms(remaining)) yield [items[i],...p];
+    }
+  }
+  function* splitCanonical(seq, parts, start=0, lastFirst=-1) {
+    if (seq[start]<=lastFirst) return;
+    if (parts===1) { yield [seq.slice(start)]; return; }
+    for(let end=start+1;end<=seq.length-(parts-1);end++){
+      for(const rest of splitCanonical(seq,parts-1,end,seq[start]))yield [seq.slice(start,end),...rest];
+    }
+  }
+  function layouts(jobs, lanes) {
+    if(!jobs.length)return [[]];
+    const result=[];
+    for(const p of perms(jobs)){
+      for(let k=1;k<=Math.min(lanes,p.length);k++) {
+        for(const a of splitCanonical(p,k))result.push(a);
+      }
+    }
+    return result;
+  }
+  function compare(a,b){
+    for(let i=0;i<Math.min(a.length,b.length);i++){
+      if(a[i]<b[i])return -1;
+      if(a[i]>b[i])return 1;
+    }
+    return a.length-b.length;
+  }
+
+  function solve(spec) {
+    const jobs=spec.jobs.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0), n=jobs.length;
+    const jobNum=new Map(jobs.map((j,i)=>[j.id,i]));
+    const serviceTargets=spec.services.map(s=>[jobNum.get(s.restoreJob),s.rto,s.weight]);
+    const baseSucc=Array.from({length:n},()=>[]);
+    const baseIndeg=Array(n).fill(0);
+    for (let i=0;i<n;i++) for (const dep of jobs[i].after) {
+      baseSucc[jobNum.get(dep)].push(i);
+      baseIndeg[i]++;
+    }
+    const all=spec.crews.map(crew=>layouts(jobs.flatMap((j,i)=>j.crew===crew.id?[i]:[]),crew.lanes));
+    const selected=[];
+    let evaluated=0, feasible=0;
+    const best={};
+    function check() {
+      evaluated++;
+      const succ=baseSucc.map(x=>x.slice()), indeg=baseIndeg.slice();
+      const laneNum=Array(n).fill(0);
+      for(const group of selected)group.forEach((row,l)=>{
+        row.forEach((i,ix)=>{
+          laneNum[i]=l+1;
+          if(ix&&!succ[row[ix-1]].includes(i)) {
+            succ[row[ix-1]].push(i); indeg[i]++;
+          }
+        });
+      });
+      const ready=[], start=Array(n).fill(0), end=Array(n).fill(0);
+      for(let j=0;j<n;j++)if(indeg[j]===0)ready.push(j);
+      for(let pos=0;pos<ready.length;pos++){
+        const j=ready[pos]; end[j]=start[j]+jobs[j].minutes;
+        for(const child of succ[j]){
+          if(end[j]>start[child])start[child]=end[j];
+          if(--indeg[child]===0)ready.push(child);
+        }
+      }
+      if(ready.length!==n)return; // The proposed lane orders conflict with prerequisites.
+      feasible++;
+      const makespan=Math.max(...end);
+      let missed=0, weightedLate=0;
+      for(const [j,rto,weight] of serviceTargets){
+        const late=Math.max(0,end[j]-rto);
+        if(late)missed+=weight;
+        weightedLate+=weight*late;
+      }
+      const primary={protect:[missed,weightedLate,makespan],fastest:[makespan,missed,weightedLate]};
+      for(const policy of POLICIES){
+        const score=primary[policy].concat(start,laneNum);
+        if(!best[policy]||compare(score,best[policy].score)<0){
+          best[policy]={score,makespan,
+            jobs:jobs.map((j,i)=>({id:j.id,label:j.label,crew:j.crew,lane:laneNum[i],minutes:j.minutes,after:j.after.slice(),start:start[i],end:end[i]})),
+          };
+        }
+      }
+    }
+    function combine(i){
+      if(i===all.length) { check(); return; }
+      for(const choice of all[i]){selected.push(choice);combine(i+1);selected.pop();}
+    }
+    combine(0);
+    if(!feasible||evaluated!==orderCount(spec))throw Error('Internal error: incomplete schedule enumeration');
+    return {best,evaluated,feasible};
+  }
+
+  function dependencyFloor(jobs) {
+    const input=new Map(jobs.map(j=>[j.id,j])), memo=new Map();
+    function finish(id){
+      if(memo.has(id))return memo.get(id);
+      const j=input.get(id), minute=j.minutes+Math.max(0,...j.after.map(finish));
+      memo.set(id,minute);
+      return minute;
+    }
+    for(const j of jobs)finish(j.id);
+    return memo;
+  }
+  function planWithTargets(plan, services, floors) {
+    const ends=new Map(plan.jobs.map(j=>[j.id,j.end]));
+    let weightedNonPass=0, weightedLate=0, unmet=0, unknown=0;
+    const decisions=services.map(s=>{
+      const restoreMinute=ends.get(s.restoreJob), late=Math.max(0,restoreMinute-s.rto);
+      const rtoStatus=late?'miss':'met';
+      const rpoStatus=s.rpo===null?'n/a':s.backupAge===null?'unknown':s.backupAge>s.rpo?'miss':'met';
+      if(late){unmet++; weightedNonPass+=s.weight; weightedLate+=s.weight*late;}
+      if(rpoStatus==='miss'){unmet++;weightedNonPass+=s.weight;}
+      if(rpoStatus==='unknown'){unknown++;weightedNonPass+=s.weight;}
+      const earliestWithoutCrewWait=floors.get(s.restoreJob);
+      return {...s,restoreMinute,earliestWithoutCrewWait,late,rtoStatus,rpoStatus};
+    });
+    return {makespan:plan.makespan,jobs:plan.jobs,services:decisions,weightedNonPass,weightedLate,unmet,unknown};
+  }
+
+  function analyze(raw, stressedBy=0) {
+    const scenario=validate(raw);
+    const stress=integer(stressedBy,0,50,'duration stress');
+    const proposed=[], cache=new Map(), unique=new Map();
+    for(let mask=0;mask<(1<<scenario.options.length);mask++){
+      const options=scenario.options.filter((_,i)=>mask&(1<<i));
+      const spec=materialize(scenario,options,stress);
+      const key=JSON.stringify([spec.crews.map(x=>x.lanes),spec.jobs.map(x=>x.minutes)]);
+      unique.set(key,spec);
+      proposed.push({mask, options, cost:options.reduce((s,x)=>s+x.cost,0), spec,key});
+    }
+    const count=Array.from(unique.values()).reduce((s,sp)=>s+orderCount(sp),0);
+    if(count>LIMITS.layouts)error('scenario','requires '+count+' lane layouts; limit is '+LIMITS.layouts+'. Reduce jobs sharing one crew, lane counts, or interventions.');
+    for(const [key,spec] of unique)cache.set(key,solve(spec));
+    const candidates=proposed.map(({mask,options,cost,spec,key})=>{
+      const result=cache.get(key);
+      const floors=dependencyFloor(spec.jobs);
+      return {mask,cost,optionIds:options.map(s=>s.id),crews:spec.crews,
+        layouts:result.evaluated,feasible:result.feasible,
+        plans:Object.fromEntries(POLICIES.map(p=>[p,planWithTargets(result.best[p],spec.services,floors)]))};
+    });
+    return {scenario,stress,candidates,stats:{bundles:candidates.length,uniqueScheduleModels:unique.size,layouts:count,
+      feasible:Array.from(cache.values()).reduce((s,r)=>s+r.feasible,0)}};
+  }
+
+  function bestWithinBudget(result, budget, policy) {
+    integer(budget,0,100,'budget');
+    if(!POLICIES.includes(policy))error('policy','must be protect or fastest');
+    let best=null, bs=null, affordable=0;
+    for(const c of result.candidates){
+      if(c.cost>budget)continue;
+      affordable++;
+      const p=c.plans[policy];
+      const s=[p.weightedNonPass,p.weightedLate,c.cost,p.makespan,c.mask];
+      if(!best||compare(s,bs)<0){best=c;bs=s;}
+    }
+    return {candidate:best,affordable};
+  }
+
+  return Object.freeze({LIMITS,POLICIES,validate,analyze,bestWithinBudget});
+});
+</script>
+<script>
+(function (D, E) {
+  'use strict';
+  const get = id => D.getElementById(id);
+  const all = selector => Array.from(D.querySelectorAll(selector));
+  const set = (id, value) => {get(id).textContent=value;};
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const colors=['#a7d9a9','#91bbff','#f5ba8c','#e8bbff'];
+  const statusName={met:'Met',miss:'Missed',unknown:'Unknown','n/a':'N/A'};
+  const state={data:null, policy:'protect', budget:5, mask:0, minute:0, timer:null, button:null, chart:null};
+  let scenarios=[];
+  const optionInputs=new Map();
+
+  function dom(tag, txt, attrs={}){
+    const el=D.createElement(tag);
+    if(txt!==undefined&&txt!==null)el.textContent=txt;
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    return el;
+  }
+  function svg(tag, attrs={}, txt=null){
+    const el=D.createElementNS(svgNS,tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    if(txt!==null)el.textContent=txt;
+    return el;
+  }
+  function namedOptions(candidate) {
+    return candidate.optionIds.length ? candidate.optionIds.map(id=>state.data.scenario.options.find(o=>o.id===id).label) : [];
+  }
+  function selected(){
+    const c=state.data.candidates[state.mask];
+    return {c, p:c.plans[state.policy]};
+  }
+
+  function stop(){
+    if(state.timer!==null) clearInterval(state.timer);
+    state.timer=null;set('play','Play');
+    get('play').setAttribute('aria-pressed','false');
+  }
+  function renderOptionList(){
+    const box=get('options');box.replaceChildren();optionInputs.clear();
+    state.data.scenario.options.forEach((o,i)=>{
+      const label=dom('label',null,{class:'option'});
+      const check=dom('input',null,{type:'checkbox'});
+      const copy=dom('span');
+      copy.append(dom('strong',o.label),dom('small',o.description));
+      label.append(check,copy,dom('b',o.cost+' u',{'aria-label':o.cost+' units'}));
+      check.addEventListener('change',()=>{
+        const bit=1<<i;
+        state.mask=check.checked?state.mask|bit:state.mask&~bit;
+        render();
+      });
+      optionInputs.set(i,check);box.append(label);
+    });
+    if(!optionInputs.size)box.append(dom('p','This scenario has no predefined interventions.',{class:'subtle'}));
+  }
+  function activate(index, prepared){
+    const result=prepared||E.analyze(scenarios[index]);
+    stop();
+    state.data=result;state.policy='protect';state.mask=0;state.minute=0;
+    get('stress').value='0';
+    const max=result.candidates.at(-1).cost;
+    state.budget=Math.min(result.scenario.id==='unverified-recovery-point'?3:5,max);
+    get('budget').max=max;get('budget').disabled=max===0;
+    for(const p of all('input[name="policy"]'))p.checked=p.value===state.policy;
+    set('case-title',result.scenario.title);set('case-summary',result.scenario.summary);
+    renderOptionList();
+    get('scenario-select').value=String(index);
+    alert('');
+    render();
+  }
+  function alert(message){
+    const el=get('problem');el.textContent=message;el.hidden=!message;
+  }
+  function badge(status){
+    return dom('span',statusName[status],{class:'status '+(status==='n/a'?'na':status)});
+  }
+  function renderServices(plan){
+    const body=get('services');body.replaceChildren();
+    for(const s of plan.services){
+      const row=dom('tr');
+      const name=dom('th',s.label,{scope:'row'});
+      name.append(dom('small','Priority '+s.weight));
+      const timing=dom('td');
+      timing.append(dom('span',s.restoreMinute+' min / '+s.rto+' min',{class:'nowrap'}),badge(s.rtoStatus));
+      if(s.late) {
+        timing.append(dom('small',s.late+' min late · '+s.earliestWithoutCrewWait+' min with no crew wait'));
+        if(s.earliestWithoutCrewWait>s.rto)timing.append(dom('small','Prerequisites alone exceed the target.'));
+      }
+      const backup=dom('td');
+      if(s.rpo===null) {
+        backup.append(badge('n/a'));backup.append(dom('small','No data-loss target'));
+      }else if(s.backupAge===null){
+        backup.append(dom('span','No verified point'),badge('unknown'));
+        backup.append(dom('small','Target: '+s.rpo+' min'));
+      }else {
+        backup.append(dom('span',s.backupAge+' min / '+s.rpo+' min',{class:'nowrap'}),badge(s.rpoStatus));
+        if(s.rpoStatus==='miss')backup.append(dom('small',(s.backupAge-s.rpo)+' min older than target'));
+      }
+      row.append(name,timing,backup);body.append(row);
+    }
+  }
+  function insight(c,p){
+    const alt=c.plans[state.policy==='protect'?'fastest':'protect'];
+    const baseline=state.data.candidates[0].plans[state.policy];
+    if(c.cost>state.budget)return 'The selected interventions cost '+c.cost+' units and exceed the '+state.budget+'-unit budget. The recommendation stays within budget.';
+    const impossible=p.services.find(s=>s.earliestWithoutCrewWait>s.rto);
+    if(impossible)return impossible.label+' needs at least '+impossible.earliestWithoutCrewWait+' minutes of prerequisite work even with no crew wait. Adding staff alone cannot reach its '+impossible.rto+'-minute target in this model.';
+    if(state.data.stress>0&&p.unmet){
+      const targets=p.services.filter(s=>s.rtoStatus==='miss').map(s=>s.label);
+      if(targets.length)return 'With tasks '+state.data.stress+'% longer, the time target is missed for '+targets.join(', ')+'. Compare the recommendation at the same budget before assuming the plan has enough margin.';
+    }
+    const newlyLate=alt.services.filter(s=>s.rtoStatus==='miss'&&p.services.find(x=>x.id===s.id).rtoStatus==='met');
+    const saved=alt.services.filter(s=>s.rtoStatus==='met'&&p.services.find(x=>x.id===s.id).rtoStatus==='miss');
+    if(c.mask===0&&state.policy==='protect'&&alt.makespan<p.makespan&&newlyLate.length){
+      return 'Finishing every task '+(p.makespan-alt.makespan)+' minutes sooner would miss the time target for '+newlyLate.map(s=>s.label).join(', ')+'.';
+    }
+    if(c.mask===0&&state.policy==='fastest'&&alt.makespan>p.makespan&&saved.length){
+      return 'This schedule finishes '+(alt.makespan-p.makespan)+' minutes sooner, but misses a time target that the target-first plan meets: '+saved.map(s=>s.label).join(', ')+'.';
+    }
+    if(p.unknown){
+      return p.services.filter(s=>s.rpoStatus==='unknown').map(s=>s.label).join(', ')+' has no verified recovery point in these inputs. A faster schedule cannot establish data recovery.';
+    }
+    if(c.mask!==0&&p.weightedNonPass===baseline.weightedNonPass&&p.weightedLate===baseline.weightedLate) {
+      return 'This bundle does not improve the priority-weighted target results compared with the no-investment plan on the same policy.';
+    }
+    if(p.unmet===0){
+      return 'All modeled recovery targets are met. The data-loss checks still depend on the input assumption that the stated backup is recoverable.';
+    }
+    const missedBackups=p.services.filter(s=>s.rpoStatus==='miss').map(s=>s.label);
+    if(missedBackups.length)return 'Backup age is outside the target for '+missedBackups.join(', ')+'. Changing task order alone does not make a backup fresher.';
+    return 'The remaining time targets are missed on this plan. Check the prerequisites and which specialists are booked in the timeline.';
+  }
+
+  function renderChart(candidate,plan){
+    const target=get('chart');target.replaceChildren();
+    const width=900,left=142,right=24,span=width-left-right, row=40, top=30;
+    const rowInfo=[];
+    for(const [i,c] of candidate.crews.entries()){
+      for(let lane=1;lane<=c.lanes;lane++)rowInfo.push({crew:c.id,lane,label:c.label+' · '+lane,color:colors[i]});
+    }
+    const max=Math.max(30,plan.makespan);
+    const tick=max>270?60:max>120?30:15;
+    const maxAxis=Math.ceil(max/tick)*tick;
+    const px=v=>left+v/maxAxis*span;
+    const height=top+rowInfo.length*row+11;
+    const graphic=svg('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-labelledby':'gantt-title gantt-desc'});
+    graphic.append(svg('title',{id:'gantt-title'},'Recovery schedule by specialist lane'),
+      svg('desc',{id:'gantt-desc'},'Read the schedule table below the chart for exact job start, end, team and dependency values.'));
+    for(let v=0;v<=maxAxis;v+=tick){
+      graphic.append(svg('line',{x1:px(v),x2:px(v),y1:21,y2:height-9,class:'timeline-grid'}),
+        svg('text',{x:px(v),y:15,'text-anchor':v===maxAxis?'end':v===0?'start':'middle',class:'timeline-axis'},v+'m'));
+    }
+    const bars=[];
+    for(const [i,l] of rowInfo.entries()){
+      const y=top+i*row;
+      graphic.append(svg('text',{x:10,y:y+19,class:'timeline-label'},l.label.length>22?l.label.slice(0,21)+'…':l.label),
+        svg('line',{x1:left,x2:width-right,y1:y+29,y2:y+29,class:'timeline-grid'}));
+      for(const j of plan.jobs.filter(j=>j.crew===l.crew&&j.lane===l.lane)){
+        const x=px(j.start),w=px(j.end)-x;
+        const r=svg('rect',{x,y:y+1,width:Math.max(1,w),height:23,rx:4,fill:l.color,class:'timeline-task'});
+        const group=svg('g');
+        group.append(svg('title',{},j.label+' | '+j.start+'–'+j.end+' min | '+l.label),r);
+        if(w>37){
+          const maxchars=Math.max(2,Math.floor((w-8)/5.8));
+          group.append(svg('text',{x:x+5,y:y+16,class:'timeline-bar-label'},j.label.length>maxchars?j.label.slice(0,maxchars-1)+'…':j.label));
+        }
+        graphic.append(group);bars.push({frame:r,job:j});
+      }
+    }
+    const line=svg('line',{x1:px(0),x2:px(0),y1:23,y2:height-8,class:'timeline-line'});
+    graphic.append(line);target.append(graphic);
+    state.chart={px,line,bars};
+    const labels=new Map(plan.jobs.map(j=>[j.id,j.label]));
+    const crewLabels=new Map(candidate.crews.map(c=>[c.id,c.label]));
+    const taskRows=get('tasks');taskRows.replaceChildren();
+    for(const j of plan.jobs.slice().sort((a,b)=>a.start-b.start||a.end-b.end||a.id.localeCompare(b.id))){
+      const r=dom('tr');
+      r.append(dom('th',j.label,{scope:'row'}),dom('td',crewLabels.get(j.crew)+' · '+j.lane),
+        dom('td',j.start+'–'+j.end,{class:'nowrap'}),dom('td',j.after.length?j.after.map(x=>labels.get(x)).join(', '):'None'));
+      taskRows.append(r);
+    }
+  }
+  function replay(minute){
+    state.minute=minute;get('minute').value=String(minute);
+    set('minute-label',minute+'m');
+    const {p}=selected();
+    const completed=p.services.filter(s=>s.restoreMinute<=minute).length;
+    set('replay-state',completed+' of '+p.services.length+' services restored');
+    if(!state.chart)return;
+    const x=state.chart.px(minute);
+    state.chart.line.setAttribute('x1',x);state.chart.line.setAttribute('x2',x);
+    for(const {frame,job} of state.chart.bars){
+      frame.classList.toggle('pending',job.start>minute);
+      frame.classList.toggle('active',job.start<=minute&&job.end>minute);
+    }
+  }
+  function budgetRow(){
+    const body=get('frontier');body.replaceChildren();
+    const costs=Array.from(new Set(state.data.candidates.map(x=>x.cost))).sort((a,b)=>a-b);
+    let previous=null;
+    const best=E.bestWithinBudget(state.data,state.budget,state.policy).candidate;
+    for(const budget of costs){
+      const {candidate:c}=E.bestWithinBudget(state.data,budget,state.policy);
+      if(c.mask===previous)continue;
+      previous=c.mask;
+      const p=c.plans[state.policy],r=dom('tr',null,{'aria-current':c.mask===best.mask?'true':'false'});
+      const b=dom('button',budget+' units',{class:'button tiny',type:'button','aria-label':'Set budget to '+budget+' units'});
+      b.addEventListener('click',()=>{state.budget=budget;render();});
+      const h=dom('th',null,{scope:'row'});h.append(b);
+      r.append(h,dom('td',namedOptions(c).join(' + ')||'No investment'),dom('td',p.unmet+' / '+p.unknown),dom('td',p.makespan+' min'));
+      body.append(r);
+    }
+  }
+  function render(){
+    stop();
+    const {c,p}=selected();
+    for(const [i,check] of optionInputs)check.checked=Boolean(state.mask&(1<<i));
+    const {candidate:winner,affordable}=E.bestWithinBudget(state.data,state.budget,state.policy);
+    const wp=winner.plans[state.policy];
+    const baseline=state.data.candidates[0].plans[state.policy];
+    get('budget').value=state.budget;
+    set('budget-value',state.budget+' units');
+    set('selection',(state.policy==='fastest'?'Finish fastest':'Protect targets')+' · '+(namedOptions(c).join(' + ')||'No investment')+' · '+c.cost+' units'+(state.data.stress?' · +'+state.data.stress+'% task duration':''));
+    set('finish',p.makespan+'m');set('misses',p.unmet);set('unknowns',p.unknown);
+    const delta=p.makespan-baseline.makespan;
+    set('finish-context',delta===0?'Same as this policy’s baseline':Math.abs(delta)+'m '+(delta<0?'faster':'slower')+' than baseline');
+    const nTime=p.services.filter(s=>s.rtoStatus==='miss').length;
+    set('miss-context',nTime+' time · '+(p.unmet-nTime)+' data');
+    set('insight',insight(c,p));
+    set('rec-title',winner.cost?winner.cost+'-unit bundle':'No investment recommended');
+    set('rec-detail',(namedOptions(winner).join(' + ')||'No change to the modeled inputs')+'. '+wp.unmet+' missed and '+wp.unknown+' unknown target'+(wp.unknown===1?'':'s')+'.');
+    set('rec-scope',affordable+' of '+state.data.stats.bundles+' bundles are affordable under this budget.');
+    const a=get('apply-plan');a.disabled=c.mask===winner.mask;
+    a.onclick=()=>{state.mask=winner.mask;render();};
+    set('scope',state.data.stats.layouts+' lane orderings tested across '+state.data.stats.uniqueScheduleModels+
+      ' distinct crew and duration models; '+state.data.stats.feasible+' orderings were feasible. '+
+      state.data.stats.bundles+' investment bundles evaluated. For each crew assignment and order, the simulator starts each job as soon as its prerequisites and lane allow.');
+    renderServices(p);renderChart(c,p);
+    get('minute').max=p.makespan;replay(Math.min(state.minute,p.makespan));
+    budgetRow();
+  }
+  function download(filename, data){
+    const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});
+    const href=URL.createObjectURL(blob),a=dom('a',null,{download:filename,href});
+    D.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(href),2000);
+  }
+
+  try {
+    scenarios=JSON.parse(get('fixtures').textContent);
+    const selector=get('scenario-select');selector.replaceChildren();
+    for(const [i,m] of scenarios.entries())selector.append(dom('option',m.title,{value:i}));
+    selector.addEventListener('change',()=>activate(Number(selector.value)));
+    for(const x of all('input[name="policy"]'))x.addEventListener('change',()=>{if(x.checked){state.policy=x.value;render();}});
+    get('budget').addEventListener('input',e=>{state.budget=Number(e.target.value);render();});
+    get('stress').addEventListener('change',e=>{
+      try{
+        state.data=E.analyze(state.data.scenario,Number(e.target.value));
+        alert('');render();
+      }catch(err){e.target.value=state.data.stress;alert('Stress setting not changed. '+err.message);}
+    });
+    get('reset-options').addEventListener('click',()=>{state.mask=0;render();});
+    get('minute').addEventListener('input',e=>{stop();replay(Number(e.target.value));});
+    get('play').addEventListener('click',()=>{
+      if(state.timer!==null){stop();return;}
+      const max=selected().p.makespan;
+      if(state.minute>=max)replay(0);
+      set('play','Pause');get('play').setAttribute('aria-pressed','true');
+      const stride=Math.max(1,Math.ceil(max/120));
+      state.timer=setInterval(()=>{
+        const m=Math.min(max,state.minute+stride);
+        replay(m);if(m===max)stop();
+      },95);
+    });
+    get('scenario-export').addEventListener('click',()=>download(state.data.scenario.id+'.json',state.data.scenario));
+    get('export-plan').addEventListener('click',()=>{
+      const {c}=selected();
+      const {candidate,affordable}=E.bestWithinBudget(state.data,state.budget,state.policy);
+      download(state.data.scenario.id+'-plan.json',{
+        format:'recovery-flight-plan/v1',planningOnly:true,scenario:state.data.scenario,policy:state.policy,
+        budget:state.budget,durationStressPercent:state.data.stress,units:'fictional planning units',currentOverBudget:c.cost>state.budget,
+        current:c,recommendation:candidate,affordableBundles:affordable,modelSearch:state.data.stats,
+        note:'Time is minutes since outage. RPO uses assumed recoverable backup age; no backup was verified by the simulator.',
+      });
+    });
+    get('import-file').addEventListener('change',async e=>{
+      const f=e.target.files[0];
+      if(!f)return;
+      try{
+        if(f.size>65536)throw Error('Choose a JSON file no larger than 64 KB.');
+        const next=E.analyze(JSON.parse(await f.text()));
+        scenarios.push(next.scenario);
+        const i=scenarios.length-1;
+        selector.append(dom('option',next.scenario.title+' (imported)',{value:i}));
+        activate(i,next);
+      }catch(err){alert('Scenario not changed. '+err.message);}finally{e.target.value='';}
+    });
+    activate(0);
+  }catch(err) {
+    alert('The simulator could not start. '+err.message);
+  }
+})(document, globalThis.RecoveryEngine);
+</script>
+</body>
+</html>

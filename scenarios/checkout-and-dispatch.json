@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "checkout-and-dispatch",
+  "title": "Checkout and dispatch outage",
+  "summary": "A fictional site interruption takes checkout, dispatch and the status board offline. The same specialists are needed by several recovery jobs. The last assumed recoverable checkout snapshot is 40 minutes old.",
+  "crews": [
+    {"id": "platform", "label": "Platform", "lanes": 1},
+    {"id": "data", "label": "Data recovery", "lanes": 1},
+    {"id": "app", "label": "Application", "lanes": 1}
+  ],
+  "jobs": [
+    {"id": "auth-core", "label": "Restore shared identity", "crew": "platform", "minutes": 30, "after": []},
+    {"id": "order-store", "label": "Restore order data", "crew": "data", "minutes": 20, "after": ["auth-core"]},
+    {"id": "checkout-app", "label": "Validate checkout", "crew": "app", "minutes": 10, "after": ["order-store"]},
+    {"id": "queue-route", "label": "Restore dispatch routing", "crew": "platform", "minutes": 20, "after": []},
+    {"id": "dispatch-worker", "label": "Rebuild dispatch service", "crew": "app", "minutes": 60, "after": ["queue-route"]},
+    {"id": "status-board", "label": "Restore status board", "crew": "platform", "minutes": 10, "after": []}
+  ],
+  "services": [
+    {"id": "checkout", "label": "Checkout", "restoreJob": "checkout-app", "weight": 10, "rto": 65, "rpo": 15, "backupAge": 40},
+    {"id": "dispatch", "label": "Dispatch", "restoreJob": "dispatch-worker", "weight": 3, "rto": 115, "rpo": 30, "backupAge": 20},
+    {"id": "status", "label": "Status board", "restoreJob": "status-board", "weight": 2, "rto": 60, "rpo": null, "backupAge": null}
+  ],
+  "options": [
+    {"id": "platform-lane", "label": "Add a platform recovery lane", "description": "Two platform jobs can run at once. This does not add application capacity.", "cost": 4, "effect": {"kind": "lanes", "target": "platform", "value": 2}},
+    {"id": "app-lane", "label": "Add an application recovery lane", "description": "Checkout validation and dispatch rebuild can overlap.", "cost": 4, "effect": {"kind": "lanes", "target": "app", "value": 2}},
+    {"id": "checkout-rehearsal", "label": "Rehearse checkout validation", "description": "A tested checklist reduces validation from 10 to 5 minutes.", "cost": 3, "effect": {"kind": "duration", "target": "checkout-app", "value": 5}},
+    {"id": "fresh-snapshot", "label": "Improve checkout backup freshness", "description": "Assume a verified recoverable snapshot 10 minutes before the outage instead of 40.", "cost": 2, "effect": {"kind": "backup", "target": "checkout", "value": 10}}
+  ]
+}

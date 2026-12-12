@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="An offline tabletop simulator for recovery schedules and investment trade-offs.">
+<title>Recovery Flight Plan · Resilience Simulator</title>
+<style>
+/* CSS_SLOT */
+</style>
+</head>
+<body>
+<a href="#decisions" class="skip">Skip to decision view</a>
+<header class="top">
+  <div class="top-inner"><span class="brand"><span class="brand-icon" aria-hidden="true">↗</span> RECOVERY FLIGHT PLAN</span><span class="offline"><span aria-hidden="true"></span> OFFLINE TABLETOP</span></div>
+</header>
+<main class="container">
+  <div class="intro">
+    <p class="eyebrow">CYBER RESILIENCE / DECISION LAB</p>
+    <h1>Get the right service <em>back on time.</em></h1>
+    <p class="lede">Test recovery order, crew capacity and backup readiness on the same outage. See which investment changes the outcome before committing to it.</p>
+  </div>
+  <noscript><p class="notice error">Enable JavaScript to use the offline simulator.</p></noscript>
+  <section class="scenario" aria-label="Scenario selection">
+    <div class="case-info"><p class="eyebrow case-mark">ACTIVE SCENARIO</p><h2 id="case-title">Loading tabletop</h2><p id="case-summary"></p></div>
+    <div class="scenario-tools">
+      <label for="scenario-select">Scenario</label>
+      <select id="scenario-select"><option>Loading…</option></select>
+      <div class="file-actions">
+        <label class="button tiny" for="import-file">Import JSON</label><input id="import-file" class="file-input" type="file" accept=".json,application/json" aria-describedby="import-limit">
+        <button class="button tiny" id="scenario-export" type="button">Save scenario</button>
+      </div>
+      <span id="import-limit" class="subtle">Local files only, up to 64 KB.</span>
+    </div>
+  </section>
+  <p id="problem" class="notice error" role="alert" hidden></p>
+  <div class="workspace">
+    <aside class="side" aria-label="Planning controls">
+      <section class="panel controls">
+        <div class="section-head"><p class="eyebrow">01 / CONFIGURE</p><h2>Plan settings</h2></div>
+        <fieldset class="policy"><legend>Scheduling policy</legend>
+          <label><input type="radio" name="policy" value="protect" checked><span><strong>Protect targets</strong><small>Minimize priority-weighted missed deadlines.</small></span></label>
+          <label><input type="radio" name="policy" value="fastest"><span><strong>Finish fastest</strong><small>Minimize time to finish every recovery task.</small></span></label>
+        </fieldset>
+        <div class="budget">
+          <div class="inline"><label for="budget">Investment budget</label><output id="budget-value" for="budget">5 units</output></div>
+          <input id="budget" type="range" min="0" max="14" value="5" step="1" aria-describedby="budget-help">
+          <p id="budget-help" class="subtle">Fictional planning units, not a price estimate.</p>
+        </div>
+        <div class="stress"><label for="stress">Task duration stress</label>
+          <select id="stress" aria-describedby="stress-help">
+            <option value="0">Base estimates</option>
+            <option value="10">10% longer tasks</option>
+            <option value="25">25% longer tasks</option>
+          </select>
+          <p id="stress-help" class="subtle">Changes all scheduled task durations, not backup age.</p>
+        </div>
+        <fieldset class="options"><legend>Compare interventions</legend><div id="options"></div></fieldset>
+        <button type="button" class="link-button" id="reset-options">Reset to baseline</button>
+      </section>
+      <section class="panel recommendation" aria-labelledby="rec-title">
+        <p class="eyebrow">BEST AT THIS BUDGET</p><h2 id="rec-title">Comparing bundles</h2>
+        <p id="rec-detail"></p>
+        <button type="button" class="button primary" id="apply-plan">Apply recommended bundle</button>
+        <p id="rec-scope" class="subtle"></p>
+      </section>
+    </aside>
+    <div class="results" id="decisions" tabindex="-1">
+      <section class="panel decision" aria-labelledby="decision-title">
+        <div class="inline decision-heading">
+          <div><p class="eyebrow">02 / EVALUATE</p><h2 id="decision-title">Current plan</h2></div>
+          <button id="export-plan" class="button tiny" type="button">Export plan</button>
+        </div>
+        <p id="selection"></p>
+        <div class="metrics">
+          <div><span class="metric-label">Full recovery</span><strong id="finish">—</strong><small id="finish-context"></small></div>
+          <div><span class="metric-label">Targets missed</span><strong id="misses">—</strong><small id="miss-context"></small></div>
+          <div><span class="metric-label">Backups unverified</span><strong id="unknowns">—</strong><small>Unknown is not met</small></div>
+        </div>
+        <p class="notice" id="insight" aria-live="polite"></p>
+        <div class="table-scroll"><table class="service-table">
+          <caption>Modeled service targets</caption>
+          <thead><tr><th scope="col">Service</th><th scope="col">Time to restore · RTO</th><th scope="col">Backup age · RPO</th></tr></thead>
+          <tbody id="services"></tbody>
+        </table></div>
+      </section>
+      <section class="panel timeline" aria-labelledby="timeline-title">
+        <div class="inline"><div><p class="eyebrow">03 / REPLAY</p><h2 id="timeline-title">Recovery timeline</h2></div><button class="button tiny" type="button" id="play">Play</button></div>
+        <div class="inline playback"><label for="minute">Incident minute <output id="minute-label" for="minute">0</output></label><span id="replay-state" class="subtle"></span></div>
+        <input id="minute" type="range" min="0" max="120" value="0" step="1">
+        <div class="chart-scroll" id="chart"></div>
+        <details><summary>Schedule and prerequisites</summary>
+          <div class="table-scroll"><table><caption>Tasks in start-time order</caption><thead><tr><th scope="col">Task</th><th scope="col">Crew / lane</th><th scope="col">Minutes</th><th scope="col">Depends on</th></tr></thead><tbody id="tasks"></tbody></table></div>
+        </details>
+      </section>
+      <section class="panel frontier" aria-labelledby="frontier-title">
+        <p class="eyebrow">04 / COMPARE</p><h2 id="frontier-title">When more budget changes the plan</h2>
+        <p class="muted">Only budget thresholds where the recommended bundle changes are shown. Click a threshold to compare it.</p>
+        <div class="table-scroll"><table>
+          <caption class="sr-only">Budget thresholds and modeled outcomes</caption>
+          <thead><tr><th scope="col">Budget</th><th scope="col">Recommended bundle</th><th scope="col">Missed / unknown</th><th scope="col">Finish</th></tr></thead>
+          <tbody id="frontier"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </div>
+  <section class="panel method" aria-label="Model notes">
+    <details>
+    <summary>How the simulator decides and what it cannot prove</summary>
+    <p><strong>RTO</strong> is the downtime target. The model compares it with the finish of the job that restores each service. <strong>RPO</strong> is the data-loss window. This model compares it with the assumed age of a recoverable backup at outage start. It never verifies a backup.</p>
+    <p id="scope"></p>
+    <p>To recommend an affordable bundle, the model compares service targets not met or still unknown, weighted by service priority. It then compares weighted minutes late, lower cost and full recovery time. The schedule within a bundle follows the selected scheduling policy.</p>
+    <p>Fixed task times, interchangeable lanes within each crew, all crews available at minute zero, no breaks or interruptions. The stress setting increases all durations after interventions and rounds up to whole minutes. Results are exact for this model, not forecasts or proof of production readiness. Import only fictional or approved data; exports contain the scenario assumptions.</p>
+    </details>
+  </section>
+  <footer><span>RECOVERY FLIGHT PLAN</span><span>Fictional scenarios · No network calls · No changes to real systems</span></footer>
+</main>
+<script type="application/json" id="fixtures">/* SCENARIOS_SLOT */</script>
+<script>
+/* ENGINE_SLOT */
+</script>
+<script>
+/* APP_SLOT */
+</script>
+</body>
+</html>
